@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradebook Application - Complete Development Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            display: flex;
+        }
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+        }
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-nav li {
+            margin: 0;
+        }
+        .sidebar-nav a {
+            display: block;
+            padding: 12px 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav a:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+            border-left-color: #7c3aed;
+        }
+        .sidebar-nav a.active {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+            border-left-color: #7c3aed;
+            font-weight: 600;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .mobile-menu-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+        }
+        .mobile-menu-toggle:active {
+            transform: translateY(0);
+        }
+        h1 {
+            color: #7c3aed;
+            text-align: center;
+            border-bottom: 3px solid #7c3aed;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #6d28d9;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border-radius: 8px;
+        }
+        h3 {
+            color: #7c3aed;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #7c3aed;
+            padding-left: 15px;
+        }
+        h4 {
+            color: #6d28d9;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .file-structure {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .step {
+            background: #f0f8ff;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .api-key {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 8px 0;
+        }
+         /* Responsive Design */
+         @media (max-width: 768px) {
+             .sidebar {
+                 transform: translateX(-100%);
+                 transition: transform 0.3s ease;
+             }
+             .sidebar.open {
+                 transform: translateX(0);
+             }
+             .main-content {
+                 margin-left: 0;
+                 padding: 20px 10px;
+             }
+             .mobile-menu-toggle {
+                 display: block;
+             }
+             .container {
+                 padding: 20px;
+             }
+         }
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .feature-card h4 {
+            color: #7c3aed;
+            margin-top: 0;
+        }
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .tech-tag {
+            background: #7c3aed;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .api-section {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .deployment-section {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>📚 Documentation</h2>
+        </div>
+        <div class="sidebar-nav">
+            <ul>
+                <li><a href="#overview" onclick="setActiveLink(this)">1. Project Overview</a></li>
+                <li><a href="#features" onclick="setActiveLink(this)">2. Features & Functionality</a></li>
+                <li><a href="#tech-stack" onclick="setActiveLink(this)">3. Technology Stack</a></li>
+                <li><a href="#setup" onclick="setActiveLink(this)">4. Development Setup</a></li>
+                <li><a href="#file-structure" onclick="setActiveLink(this)">5. File Structure</a></li>
+                <li><a href="#html-structure" onclick="setActiveLink(this)">6. HTML Structure</a></li>
+                <li><a href="#css-styling" onclick="setActiveLink(this)">7. CSS Styling</a></li>
+                <li><a href="#javascript-functionality" onclick="setActiveLink(this)">8. JavaScript Functionality</a></li>
+                <li><a href="#api-integration" onclick="setActiveLink(this)">9. API Integration</a></li>
+                <li><a href="#testing" onclick="setActiveLink(this)">10. Testing & Debugging</a></li>
+                <li><a href="#deployment" onclick="setActiveLink(this)">11. Deployment</a></li>
+                <li><a href="#troubleshooting" onclick="setActiveLink(this)">12. Troubleshooting</a></li>
+                <li><a href="#future-enhancements" onclick="setActiveLink(this)">13. Future Enhancements</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1>📚 Gradebook Application - Complete Development Guide</h1>
+
+        <h2 id="overview">1. Project Overview</h2>
+        <p>The Gradebook Application is a comprehensive web-based tool designed to help parents and students track academic performance. It provides intelligent analysis of marksheets, generates personalized study recommendations, and creates customized study plans.</p>
+        
+        <div class="feature-list">
+            <div class="feature-card">
+                <h4>📊 Performance Analysis</h4>
+                <p>Analyzes student performance with visual charts and detailed breakdowns</p>
+            </div>
+            <div class="feature-card">
+                <h4>🤖 AI Recommendations</h4>
+                <p>Uses Gemini AI to provide personalized study recommendations</p>
+            </div>
+            <div class="feature-card">
+                <h4>📅 Study Planner</h4>
+                <p>Generates weekly and monthly study plans based on weak subjects</p>
+            </div>
+            <div class="feature-card">
+                <h4>📱 Responsive Design</h4>
+                <p>Works seamlessly across desktop, tablet, and mobile devices</p>
+            </div>
+        </div>
+
+        <h2 id="features">2. Features & Functionality</h2>
+        
+        <h3>Core Features</h3>
+        <ul>
+            <li><strong>Marksheet Upload:</strong> Support for PDF, JPG, PNG files with OCR processing</li>
+            <li><strong>Manual Entry:</strong> Alternative input method for entering grades manually</li>
+            <li><strong>Class & Board Selection:</strong> Support for multiple education boards and classes</li>
+            <li><strong>Performance Dashboard:</strong> Visual representation of academic performance</li>
+            <li><strong>Subject-wise Analysis:</strong> Detailed breakdown of each subject's performance</li>
+            <li><strong>AI-Powered Recommendations:</strong> Personalized study suggestions using Gemini AI</li>
+            <li><strong>Study Calendar:</strong> Automated generation of study schedules</li>
+            <li><strong>Progress Tracking:</strong> Visual progress bars and grade calculations</li>
+        </ul>
+
+        <h3>Advanced Features</h3>
+        <ul>
+            <li><strong>Syllabus Integration:</strong> Fetches subject-specific syllabus data from API</li>
+            <li><strong>Chapter-wise Recommendations:</strong> Provides specific chapter focus areas</li>
+            <li><strong>Previous Year Questions:</strong> Generates relevant PYQs for practice</li>
+            <li><strong>Responsive Charts:</strong> Interactive charts using Chart.js</li>
+            <li><strong>Error Handling:</strong> Comprehensive error handling and user feedback</li>
+        </ul>
+
+        <h2 id="tech-stack">3. Technology Stack</h2>
+        
+        <div class="tech-stack">
+            <span class="tech-tag">HTML5</span>
+            <span class="tech-tag">CSS3</span>
+            <span class="tech-tag">JavaScript (ES6+)</span>
+            <span class="tech-tag">Chart.js</span>
+            <span class="tech-tag">Google Gemini AI</span>
+            <span class="tech-tag">Font Awesome</span>
+            <span class="tech-tag">Responsive Design</span>
+        </div>
+
+        <h3>External Dependencies</h3>
+        <ul>
+            <li><strong>Chart.js:</strong> For creating interactive charts and graphs</li>
+            <li><strong>Font Awesome:</strong> For icons throughout the application</li>
+            <li><strong>Google Gemini AI:</strong> For AI-powered recommendations and OCR</li>
+            <li><strong>Syllabus API:</strong> For fetching subject-specific syllabus data</li>
+        </ul>
+
+        <h2 id="setup">4. Development Setup</h2>
+        
+        <div class="step">
+            <h4>Step 1: Create Project Directory</h4>
+            <div class="code-block">
+mkdir gradebook-application
+cd gradebook-application
+            </div>
+        </div>
+
+        <div class="step">
+            <h4>Step 2: Initialize Project Files</h4>
+            <div class="code-block">
+touch index.html
+touch styles.css
+touch script.js
+touch README.md
+            </div>
+        </div>
+
+        <div class="step">
+            <h4>Step 3: Set Up Local Development Server</h4>
+            <p>You can use any of the following methods:</p>
+            <ul>
+                <li><strong>VS Code:</strong> Use Live Server extension</li>
+                <li><strong>Browser:</strong> Open index.html directly (limited functionality)</li>
+            </ul>
+        </div>
+
+        <div class="api-key">
+            <h4>⚠️ Important: API Keys Setup</h4>
+            <p>Before running the application, you need to obtain API keys:</p>
+            <ul>
+                <li><strong>Google Gemini API Key:</strong> Get from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                <li><strong>Syllabus API:</strong> The application uses a public syllabus API endpoint</li>
+            </ul>
+            <p>Update the API key in <code>script.js</code></p>
+            <div class="code-block">
+const GEMINI_API_KEY = 'YOUR_API_KEY_HERE';
+            </div>
+        </div>
+
+        <h2 id="file-structure">5. File Structure</h2>
+        
+        <div class="file-structure">
+gradebook-application/
+├── index.html          # Main HTML file
+├── styles.css          # CSS styles and responsive design
+├── script.js           # JavaScript functionality
+├── README.md           # Project documentation
+└── documentation.html  # This documentation file
+        </div>
+
+        <h3>File Responsibilities</h3>
+        <ul>
+            <li><strong>index.html:</strong> HTML structure, semantic markup, and external dependencies</li>
+            <li><strong>styles.css:</strong> CSS styling, responsive design, animations, and visual effects</li>
+            <li><strong>script.js:</strong> JavaScript functionality, API integration, and user interactions</li>
+        </ul>
+
+        <h2 id="html-structure">6. HTML Structure</h2>
+        
+
+        <h3>Main Sections</h3>
+        <ol>
+            <li><strong>Input Section:</strong> Class/board selection, file upload, manual entry</li>
+            <li><strong>Dashboard:</strong> Performance analysis, charts, recommendations</li>
+            <li><strong>Study Calendar:</strong> Weekly/monthly study plans</li>
+            <li><strong>Loading Overlay:</strong> Processing indicators</li>
+            <li><strong>Message Container:</strong> User feedback and notifications</li>
+        </ol>
+
+        <h3>Key HTML Elements</h3>
+        <ul>
+            <li><strong>Form Elements:</strong> Select dropdowns, file inputs, text inputs</li>
+            <li><strong>Interactive Elements:</strong> Buttons, accordions, progress bars</li>
+            <li><strong>Data Display:</strong> Cards, grids, charts containers</li>
+            <li><strong>Responsive Elements:</strong> Flexbox and Grid layouts</li>
+        </ul>
+
+        <h2 id="css-styling">7. CSS Styling</h2>
+        
+        <h3>CSS Architecture</h3>
+        <ul>
+            <li><strong>CSS Variables:</strong> Centralized color and spacing management</li>
+            <li><strong>Component-based:</strong> Modular CSS for different sections</li>
+            <li><strong>Responsive Design:</strong> Mobile-first approach with media queries</li>
+            <li><strong>Animations:</strong> Smooth transitions and loading effects</li>
+        </ul>
+
+        
+
+        <h3>Responsive Design</h3>
+        <ul>
+            <li><strong>Mobile-first:</strong> Base styles for mobile devices</li>
+            <li><strong>Breakpoints:</strong> 768px and 480px for tablet and mobile</li>
+            <li><strong>Flexible Layouts:</strong> CSS Grid and Flexbox for adaptive layouts</li>
+            <li><strong>Touch-friendly:</strong> Appropriate button sizes and spacing</li>
+        </ul>
+
+        <h3>Component Styling</h3>
+        <ul>
+            <li><strong>Buttons:</strong> Multiple variants (primary, secondary, outline, danger)</li>
+            <li><strong>Cards:</strong> Consistent card design with hover effects</li>
+            <li><strong>Forms:</strong> Styled form elements with validation states</li>
+            <li><strong>Charts:</strong> Custom styling for Chart.js elements</li>
+        </ul>
+
+        <h2 id="javascript-functionality">8. JavaScript Functionality</h2>
+        
+        <h3>Core JavaScript Architecture</h3>
+        <ul>
+            <li><strong>Modular Functions:</strong> Organized into logical function groups</li>
+            <li><strong>Event-driven:</strong> Event listeners for user interactions</li>
+            <li><strong>Async/Await:</strong> Modern JavaScript for API calls</li>
+            <li><strong>Error Handling:</strong> Comprehensive try-catch blocks</li>
+        </ul>
+
+        <h3>Main Function Categories</h3>
+        
+        <h4>Initialization Functions</h4>
+        <ul>
+            <li><strong>function initializeApp()</strong>
+        </ul>
+        
+
+        <h4>File Upload Functions</h4>
+        <ul>
+            <li><strong>setupFileUpload():</strong> Configures drag-and-drop and click upload</li>
+            <li><strong>handleFileUpload():</strong> Validates and processes uploaded files</li>
+            <li><strong>simulateOCR():</strong> Simulates OCR processing with progress</li>
+            <li><strong>extractDataFromImage():</strong> Uses Gemini AI for text extraction</li>
+        </ul>
+
+        <h4>Data Processing Functions</h4>
+        <ul>
+            <li><strong>processStudentData():</strong> Main data processing pipeline</li>
+            <li><strong>calculateOverallPerformance():</strong> Computes performance metrics</li>
+            <li><strong>calculateGrade():</strong> Converts percentages to letter grades</li>
+            <li><strong>generateCharts():</strong> Creates performance visualizations</li>
+        </ul>
+
+        <h4>UI Management Functions</h4>
+        <ul>
+            <li><strong>updateDashboard():</strong> Updates the performance dashboard</li>
+            <li><strong>showManualEntry():</strong> Switches to manual entry mode</li>
+            <li><strong>generateSubjectInputs():</strong> Creates dynamic form fields</li>
+            <li><strong>toggleAccordion():</strong> Manages accordion interactions</li>
+        </ul>
+
+        <h3>Data Flow</h3>
+        <ol>
+            <li>User selects class and board</li>
+            <li>User uploads file or enters data manually</li>
+            <li>Data is processed and validated</li>
+            <li>Performance metrics are calculated</li>
+            <li>Dashboard is updated with results</li>
+            <li>AI recommendations are generated</li>
+            <li>Study calendar is created</li>
+        </ol>
+
+        <h2 id="api-integration">9. API Integration</h2>
+        
+        <div class="api-section">
+            <h3>Google Gemini AI Integration</h3>
+            <p>The application uses Google's Gemini AI for two main purposes:</p>
+            
+            <h4>OCR Processing</h4>
+            <h4>AI Recommendations</h4>
+            
+        </div>
+
+        <h3>Syllabus API Integration</h3>
+        
+
+        <h3>Error Handling</h3>
+        <ul>
+            <li><strong>API Failures:</strong> Graceful fallback to mock data</li>
+            <li><strong>Network Issues:</strong> User-friendly error messages</li>
+            <li><strong>Invalid Responses:</strong> JSON parsing error handling</li>
+            <li><strong>Rate Limiting:</strong> Retry mechanisms and user feedback</li>
+        </ul>
+
+        <h2 id="testing">10. Testing & Debugging</h2>
+        
+        <h3>Testing Strategy</h3>
+        <ul>
+            <li><strong>Manual Testing:</strong> Test all user flows and interactions</li>
+            <li><strong>Cross-browser Testing:</strong> Ensure compatibility across browsers</li>
+            <li><strong>Responsive Testing:</strong> Test on different screen sizes</li>
+            <li><strong>API Testing:</strong> Test with various API responses</li>
+        </ul>
+
+
+        <h3>Common Issues & Solutions</h3>
+        <ul>
+            <li><strong>API Key Issues:</strong> Verify API key is valid and has proper permissions</li>
+            <li><strong>File Upload Issues:</strong> Check file size and format restrictions</li>
+            <li><strong>Chart Rendering:</strong> Ensure Chart.js is loaded before initialization</li>
+        </ul>
+
+        <h2 id="deployment">11. Deployment</h2>
+        
+        <div class="deployment-section">
+            <h3>Deployment Options</h3>
+            
+            <h4>Static Hosting (Recommended)</h4>
+            <ul>
+                <li><strong>Netlify:</strong> Drag and drop deployment</li>
+                <li><strong>Vercel:</strong> Git-based deployment</li>
+                <li><strong>GitHub Pages:</strong> Free hosting for public repositories</li>
+                <li><strong>Firebase Hosting:</strong> Google's hosting platform</li>
+            </ul>
+
+            <h4>Deployment Steps</h4>
+            <ol>
+                <li>Prepare your files (index.html, styles.css, script.js)</li>
+                <li>Update API keys for production</li>
+                <li>Test the application thoroughly</li>
+                <li>Upload to your chosen hosting platform</li>
+                <li>Configure custom domain (optional)</li>
+                <li>Set up SSL certificate</li>
+            </ol>
+
+            <h4>Environment Configuration</h4>
+            <ol>
+                <li><strong>Update API Keys:</strong> Replace 'YOUR_API_KEY_HERE' with your actual Gemini API key</li>
+                <li><strong>Verify API URLs:</strong> Ensure the Gemini API URL points to the correct endpoint</li>
+                <li><strong>Check Syllabus API:</strong> Confirm the syllabus API endpoint is accessible</li>
+                <li><strong>Test API Connections:</strong> Verify all API endpoints are working in production</li>
+                <li><strong>Environment Variables:</strong> Consider using environment variables for sensitive data</li>
+            </ol>
+        </div>
+
+        <h3>Performance Optimization</h3>
+        <ul>
+            <li><strong>Minification:</strong> Minify CSS and JavaScript files</li>
+            <li><strong>Compression:</strong> Enable gzip compression on server</li>
+            <li><strong>Caching:</strong> Set appropriate cache headers</li>
+            <li><strong>CDN:</strong> Use CDN for external libraries</li>
+        </ul>
+
+        <h2 id="troubleshooting">12. Troubleshooting</h2>
+        
+        <h3>Common Issues</h3>
+        
+        <div class="warning">
+            <h4>Issue: API Key Not Working</h4>
+            <p><strong>Symptoms:</strong> 401 Unauthorized errors, no AI recommendations</p>
+            <p><strong>Solution:</strong> Verify API key is correct and has proper permissions</p>
+        </div>
+
+        <div class="warning">
+            <h4>Issue: File Upload Not Working</h4>
+            <p><strong>Symptoms:</strong> Files not being processed, upload area not responding</p>
+            <p><strong>Solution:</strong> Check file size limits, format restrictions, and CORS settings</p>
+        </div>
+
+        <div class="warning">
+            <h4>Issue: Charts Not Displaying</h4>
+            <p><strong>Symptoms:</strong> Blank chart areas, JavaScript errors</p>
+            <p><strong>Solution:</strong> Ensure Chart.js is loaded and canvas elements exist</p>
+        </div>
+
+        <h3>Debugging Checklist</h3>
+        <ul>
+            <li>Check browser console for JavaScript errors</li>
+            <li>Verify all external dependencies are loading</li>
+            <li>Test API endpoints independently</li>
+            <li>Validate HTML structure and CSS classes</li>
+            <li>Check network requests in browser dev tools</li>
+        </ul>
+
+    
+        </div>
+    </main>
+
+    <script>
+        // Sidebar functionality
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Set active link
+        function setActiveLink(clickedLink) {
+            // Remove active class from all links
+            document.querySelectorAll('.sidebar-nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Add active class to clicked link
+            clickedLink.classList.add('active');
+            
+            // Close sidebar on mobile after clicking
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Highlight current section in sidebar
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('h2[id]');
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggleButton = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(event.target) && 
+                !toggleButton.contains(event.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
+
